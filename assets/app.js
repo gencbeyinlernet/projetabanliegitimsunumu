@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var img = $("slideImg"), cur = 1;
 
-  function src(n) { return "slides/" + n + ".jpg"; }
+  function src(n) { return "slides/" + n + ".jpg?v=3"; }
   function host(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
   function favicon(url) { return "https://www.google.com/s2/favicons?sz=64&domain=" + host(url); }
   function sectionOf(n) { for (var i = 0; i < SECTIONS.length; i++) if (n >= SECTIONS[i].from && n <= SECTIONS[i].to) return SECTIONS[i]; return SECTIONS[0]; }
@@ -68,7 +68,7 @@
       for (var n = s.from; n <= s.to; n++) {
         var tb = el("button", "thumb");
         var c = (MAP[n] || []).length;
-        tb.innerHTML = '<img loading="lazy" alt="Sayfa ' + n + '" src="thumbs/' + n + '.jpg"><span class="no">' + n + "</span>" + (c ? '<span class="tc">' + c + " araç</span>" : "");
+        tb.innerHTML = '<img loading="lazy" alt="Sayfa ' + n + '" src="thumbs/' + n + '.jpg?v=3"><span class="no">' + n + "</span>" + (c ? '<span class="tc">' + c + " araç</span>" : "");
         tb.dataset.n = n;
         tb.onclick = function () { close(); show(+this.dataset.n); };
         g.appendChild(tb);
