@@ -4,7 +4,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var img = $("slideImg"), cur = 1;
 
-  function src(n) { return "slides/" + n + ".jpg?v=3"; }
+  function src(n) { return "slides/" + n + ".jpg?v=5"; }
   function host(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
   function favicon(url) { return "https://www.google.com/s2/favicons?sz=64&domain=" + host(url); }
   function sectionOf(n) { for (var i = 0; i < SECTIONS.length; i++) if (n >= SECTIONS[i].from && n <= SECTIONS[i].to) return SECTIONS[i]; return SECTIONS[0]; }
@@ -52,36 +52,57 @@
     else chips.appendChild(el("span", "empty", "Bu sayfada bağlantı verilecek bir araç yok. Tüm araçlar için “Araçlar” düğmesini kullanın."));
     chips.scrollLeft = 0;
 
+    syncStrip();
     if (push !== false && location.hash !== "#" + n) history.replaceState(null, "", "#" + n);
   }
 
-  // ---- Sayfa ızgarası ----
-  var gridBuilt = false;
-  function buildGrid() {
-    var g = $("grid"), tabs = $("secTabs");
-    SECTIONS.forEach(function (s, i) {
-      var h = el("h3", null, esc(s.name) + ' <small style="color:#a9a3cc;font-weight:400">· ' + s.from + "–" + s.to + "</small>");
-      h.id = "sec" + i; g.appendChild(h);
-      var b = el("button", null, esc(s.name.split(" · ")[0]));
-      b.onclick = function () { h.scrollIntoView({ behavior: "smooth", block: "start" }); };
-      tabs.appendChild(b);
-      for (var n = s.from; n <= s.to; n++) {
-        var tb = el("button", "thumb");
-        var c = (MAP[n] || []).length;
-        tb.innerHTML = '<img loading="lazy" alt="Sayfa ' + n + '" src="thumbs/' + n + '.jpg?v=3"><span class="no">' + n + "</span>" + (c ? '<span class="tc">' + c + " araç</span>" : "");
-        tb.dataset.n = n;
-        tb.onclick = function () { close(); show(+this.dataset.n); };
-        g.appendChild(tb);
+  // ---- Galeri ----
+  var gridBuilt = false, filter = -1;
+  function thumbBtn(n, cls) {
+    var b = el("button", cls);
+    b.innerHTML = '<img loading="lazy" alt="Sayfa ' + n + '" src="thumbs/' + n + '.jpg?v=5"><span class="no">' + n + "</span>";
+    b.dataset.n = n;
+    b.onclick = function () { close(); show(+this.dataset.n); };
+    return b;
+  }
+  function renderGrid() {
+    var g = $("grid"); g.innerHTML = "";
+    SECTIONS.forEach(function (sec, i) {
+      if (filter >= 0 && filter !== i) return;
+      var parts = sec.name.split(" · ");
+      g.appendChild(el("h3", "day-title", esc(parts[0]) + (parts[1] ? ' <span>' + esc(parts[1]) + "</span>" : "") +
+        ' <small>Sayfa ' + sec.from + "–" + sec.to + " · " + (sec.to - sec.from + 1) + " sayfa</small>"));
+      for (var n = sec.from; n <= sec.to; n++) {
+        var t = thumbBtn(n, "thumb"); if (n === cur) t.classList.add("current"); g.appendChild(t);
       }
+    });
+    document.querySelectorAll("#secTabs button").forEach(function (b, i) { b.classList.toggle("on", i - 1 === filter); });
+  }
+  function buildGrid() {
+    var tabs = $("secTabs");
+    [{ name: "Tümü", from: 1, to: N }].concat(SECTIONS).forEach(function (s, i) {
+      var b = el("button", null, esc(s.name.split(" · ")[0]) + ' <small>' + (s.to - s.from + 1) + "</small>");
+      b.title = s.name + " (sayfa " + s.from + "–" + s.to + ")";
+      b.onclick = function () { filter = i - 1; renderGrid(); $("grid").scrollTop = 0; };
+      tabs.appendChild(b);
     });
     gridBuilt = true;
   }
   function openGrid() {
     if (!gridBuilt) buildGrid();
-    open("gridModal");
-    var all = document.querySelectorAll(".thumb");
-    all.forEach(function (t) { t.classList.toggle("current", +t.dataset.n === cur); });
+    filter = SECTIONS.indexOf(sectionOf(cur));
+    renderGrid(); open("gridModal");
     var c = document.querySelector(".thumb.current"); if (c) c.scrollIntoView({ block: "center" });
+  }
+
+  // ---- Alt şerit (film şeridi) ----
+  var strip = $("filmstrip");
+  for (var i = 1; i <= N; i++) strip.appendChild(thumbBtn(i, "frame-thumb"));
+  function syncStrip() {
+    var prevOn = strip.querySelector(".on"); if (prevOn) prevOn.classList.remove("on");
+    var on = strip.children[cur - 1]; if (!on) return;
+    on.classList.add("on");
+    strip.scrollTo({ left: on.offsetLeft - strip.clientWidth / 2 + on.clientWidth / 2, behavior: "smooth" });
   }
 
   // ---- Araç dizini ----
