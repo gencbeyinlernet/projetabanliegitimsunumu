@@ -1,0 +1,173 @@
+(function () {
+  "use strict";
+  var TOOLS = window.TOOLS, MAP = window.SLIDE_TOOLS, SECTIONS = window.SECTIONS, N = window.TOTAL_SLIDES;
+  var $ = function (id) { return document.getElementById(id); };
+  var img = $("slideImg"), cur = 1;
+
+  function src(n) { return "slides/" + n + ".jpg"; }
+  function host(url) { try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
+  function favicon(url) { return "https://www.google.com/s2/favicons?sz=64&domain=" + host(url); }
+  function sectionOf(n) { for (var i = 0; i < SECTIONS.length; i++) if (n >= SECTIONS[i].from && n <= SECTIONS[i].to) return SECTIONS[i]; return SECTIONS[0]; }
+  function favHtml(url, name) {
+    return '<img loading="lazy" alt="" src="' + favicon(url) + '" onerror="this.outerHTML=\'<span class=&quot;fav&quot;>' + esc(name.charAt(0)) + '</span>\'">';
+  }
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function toolLink(key) {
+    var t = TOOLS[key]; if (!t) return null;
+    var a = el("a", "chip");
+    a.href = t[1]; a.target = "_blank"; a.rel = "noopener noreferrer"; a.title = t[0] + " – " + t[1];
+    a.innerHTML = favHtml(t[1], t[0]) + esc(t[0]) + '<span class="ext">↗</span>';
+    return a;
+  }
+
+  // ---- Sayfa gösterimi ----
+  function show(n, push) {
+    n = Math.max(1, Math.min(N, n | 0));
+    cur = n;
+    var loader = $("loader");
+    img.classList.add("fade");
+    var pre = new Image();
+    var t = setTimeout(function () { loader.classList.add("on"); }, 150);
+    pre.onload = pre.onerror = function () {
+      clearTimeout(t); loader.classList.remove("on");
+      img.src = pre.src; img.alt = "Sunum sayfası " + n;
+      requestAnimationFrame(function () { img.classList.remove("fade"); });
+    };
+    pre.src = src(n);
+    [n + 1, n + 2, n - 1].forEach(function (k) { if (k >= 1 && k <= N) new Image().src = src(k); });
+
+    $("cur").textContent = n;
+    $("progress").style.width = (n / N * 100) + "%";
+    $("prev").disabled = n === 1; $("next").disabled = n === N;
+    $("sectionName").textContent = sectionOf(n).name;
+    document.title = n + "/" + N + " · Proje Tabanlı Yapay Zeka Eğitimi";
+
+    var chips = $("chips"); chips.innerHTML = "";
+    var keys = (MAP[n] || []).filter(function (k, i, a) { return TOOLS[k] && a.indexOf(k) === i; });
+    $("toolbar").classList.toggle("has-tools", keys.length > 0);
+    $("toolsTitle").textContent = keys.length ? "Bu sayfadaki araçlar (" + keys.length + ")" : "Bu sayfadaki araçlar";
+    if (keys.length) keys.forEach(function (k) { chips.appendChild(toolLink(k)); });
+    else chips.appendChild(el("span", "empty", "Bu sayfada bağlantı verilecek bir araç yok. Tüm araçlar için “Araçlar” düğmesini kullanın."));
+    chips.scrollLeft = 0;
+
+    if (push !== false && location.hash !== "#" + n) history.replaceState(null, "", "#" + n);
+  }
+
+  // ---- Sayfa ızgarası ----
+  var gridBuilt = false;
+  function buildGrid() {
+    var g = $("grid"), tabs = $("secTabs");
+    SECTIONS.forEach(function (s, i) {
+      var h = el("h3", null, esc(s.name) + ' <small style="color:#a9a3cc;font-weight:400">· ' + s.from + "–" + s.to + "</small>");
+      h.id = "sec" + i; g.appendChild(h);
+      var b = el("button", null, esc(s.name.split(" · ")[0]));
+      b.onclick = function () { h.scrollIntoView({ behavior: "smooth", block: "start" }); };
+      tabs.appendChild(b);
+      for (var n = s.from; n <= s.to; n++) {
+        var tb = el("button", "thumb");
+        var c = (MAP[n] || []).length;
+        tb.innerHTML = '<img loading="lazy" alt="Sayfa ' + n + '" src="thumbs/' + n + '.jpg"><span class="no">' + n + "</span>" + (c ? '<span class="tc">' + c + " araç</span>" : "");
+        tb.dataset.n = n;
+        tb.onclick = function () { close(); show(+this.dataset.n); };
+        g.appendChild(tb);
+      }
+    });
+    gridBuilt = true;
+  }
+  function openGrid() {
+    if (!gridBuilt) buildGrid();
+    open("gridModal");
+    var all = document.querySelectorAll(".thumb");
+    all.forEach(function (t) { t.classList.toggle("current", +t.dataset.n === cur); });
+    var c = document.querySelector(".thumb.current"); if (c) c.scrollIntoView({ block: "center" });
+  }
+
+  // ---- Araç dizini ----
+  var usage = {};
+  Object.keys(MAP).forEach(function (n) { MAP[n].forEach(function (k) { (usage[k] = usage[k] || []).indexOf(+n) < 0 && usage[k].push(+n); }); });
+  var usedKeys = Object.keys(TOOLS).filter(function (k) { return usage[k]; });
+  $("toolCount").textContent = "(" + usedKeys.length + ")";
+
+  function renderTools(q) {
+    q = (q || "").toLocaleLowerCase("tr").trim();
+    var box = $("toolIndex"); box.innerHTML = "";
+    var cats = {};
+    usedKeys.forEach(function (k) {
+      var t = TOOLS[k];
+      var hay = (t[0] + " " + t[2] + " " + host(t[1])).toLocaleLowerCase("tr");
+      if (q && hay.indexOf(q) < 0) return;
+      (cats[t[2]] = cats[t[2]] || []).push(k);
+    });
+    var names = Object.keys(cats);
+    if (!names.length) { box.appendChild(el("div", "no-result", "Sonuç bulunamadı.")); return; }
+    names.forEach(function (c) {
+      var sec = el("div", "cat"); sec.appendChild(el("h3", null, esc(c) + " · " + cats[c].length));
+      var list = el("div", "cat-list");
+      cats[c].sort(function (a, b) { return TOOLS[a][0].localeCompare(TOOLS[b][0], "tr"); }).forEach(function (k) {
+        var t = TOOLS[k], card = el("div", "tool-card");
+        card.innerHTML = favHtml(t[1], t[0]) + '<div><a class="name" target="_blank" rel="noopener noreferrer" href="' + esc(t[1]) + '">' + esc(t[0]) + ' ↗</a><div class="pages"></div></div>';
+        var pg = card.querySelector(".pages");
+        usage[k].sort(function (a, b) { return a - b; }).forEach(function (n) {
+          var b = el("button", null, "s." + n); b.title = n + ". sayfaya git";
+          b.onclick = function () { close(); show(n); }; pg.appendChild(b);
+        });
+        list.appendChild(card);
+      });
+      sec.appendChild(list); box.appendChild(sec);
+    });
+  }
+  function openTools() { renderTools($("toolSearch").value); open("toolsModal"); setTimeout(function () { $("toolSearch").focus(); }, 50); }
+  $("toolSearch").addEventListener("input", function () { renderTools(this.value); });
+
+  // ---- Modal yardımcıları ----
+  function open(id) { close(); $(id).hidden = false; }
+  function close() { document.querySelectorAll(".modal").forEach(function (m) { m.hidden = true; }); }
+  function anyOpen() { return !!document.querySelector(".modal:not([hidden])"); }
+  document.querySelectorAll(".modal").forEach(function (m) {
+    m.addEventListener("click", function (e) { if (e.target === m || e.target.hasAttribute("data-close")) close(); });
+  });
+
+  // ---- Kontroller ----
+  $("prev").onclick = function () { show(cur - 1); };
+  $("next").onclick = function () { show(cur + 1); };
+  $("btnGrid").onclick = openGrid;
+  $("btnTools").onclick = openTools;
+  function toggleFull() {
+    if (!document.fullscreenElement) (document.documentElement.requestFullscreen || function () {}).call(document.documentElement);
+    else document.exitFullscreen();
+  }
+  $("btnFull").onclick = toggleFull;
+  img.addEventListener("click", function (e) {
+    var r = img.getBoundingClientRect();
+    show(e.clientX - r.left < r.width * 0.3 ? cur - 1 : cur + 1);
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.target.tagName === "INPUT") { if (e.key === "Escape") close(); return; }
+    if (e.key === "Escape") { close(); return; }
+    if (anyOpen()) return;
+    switch (e.key) {
+      case "ArrowRight": case "PageDown": case " ": e.preventDefault(); show(cur + 1); break;
+      case "ArrowLeft": case "PageUp": e.preventDefault(); show(cur - 1); break;
+      case "Home": show(1); break;
+      case "End": show(N); break;
+      case "g": case "G": openGrid(); break;
+      case "t": case "T": e.preventDefault(); openTools(); break;
+      case "f": case "F": toggleFull(); break;
+    }
+  });
+
+  var sx = 0, sy = 0;
+  $("frame").addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  $("frame").addEventListener("touchend", function (e) {
+    var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) show(dx < 0 ? cur + 1 : cur - 1);
+  }, { passive: true });
+
+  window.addEventListener("hashchange", function () { var n = parseInt(location.hash.slice(1), 10); if (n && n !== cur) show(n, false); });
+
+  $("total").textContent = N;
+  show(parseInt(location.hash.slice(1), 10) || 1, false);
+})();

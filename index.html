@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Proje Tabanlı Yapay Zeka Eğitimi · Aralık 2026</title>
+<meta name="description" content="Gencbeyinler – Proje Tabanlı Yapay Zeka Eğitimi sunumu (21-24 Aralık 2026). Her sayfadaki araçlara tek tıkla ulaşın.">
+<meta property="og:title" content="Proje Tabanlı Yapay Zeka Eğitimi · Aralık 2026">
+<meta property="og:description" content="232 sayfalık eğitim sunumu ve sunumda geçen tüm yapay zeka araçlarının bağlantıları.">
+<meta property="og:image" content="slides/1.jpg">
+<meta name="theme-color" content="#0d0b1f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <a class="brand" href="#1" title="Başa dön">
+      <span class="brand-dot"></span>
+      <span class="brand-text"><b>Proje Tabanlı</b> Yapay Zeka Eğitimi</span>
+    </a>
+    <div class="section-pill" id="sectionName">Giriş</div>
+    <nav class="actions">
+      <button class="btn" id="btnGrid" title="Tüm sayfalar (G)">
+        <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/></svg><span>Sayfalar</span>
+      </button>
+      <button class="btn accent" id="btnTools" title="Tüm araçlar (T)">
+        <svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg><span>Araçlar</span>
+      </button>
+      <button class="btn icon" id="btnFull" title="Tam ekran (F)">
+        <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="stage">
+    <button class="nav prev" id="prev" aria-label="Önceki sayfa">
+      <svg viewBox="0 0 24 24"><path d="M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z"/></svg>
+    </button>
+    <figure class="slide-frame" id="frame">
+      <img id="slideImg" alt="Sunum sayfası" draggable="false">
+      <div class="loader" id="loader"></div>
+    </figure>
+    <button class="nav next" id="next" aria-label="Sonraki sayfa">
+      <svg viewBox="0 0 24 24"><path d="M10 6L8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6z"/></svg>
+    </button>
+  </main>
+
+  <section class="toolbar" id="toolbar" aria-label="Bu sayfadaki araçlar">
+    <div class="toolbar-head">
+      <span class="counter"><b id="cur">1</b> / <span id="total">232</span></span>
+      <span class="toolbar-title" id="toolsTitle">Bu sayfadaki araçlar</span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <div class="progress"><div class="progress-bar" id="progress"></div></div>
+</div>
+
+<!-- Sayfa ızgarası -->
+<div class="modal" id="gridModal" hidden>
+  <div class="modal-card wide">
+    <div class="modal-head">
+      <h2>Tüm Sayfalar</h2>
+      <div class="sec-tabs" id="secTabs"></div>
+      <button class="btn icon close" data-close aria-label="Kapat">✕</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<!-- Araç dizini -->
+<div class="modal" id="toolsModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2>Sunumdaki Araçlar <small id="toolCount"></small></h2>
+      <input type="search" id="toolSearch" placeholder="Araç ara… (ör. Canva, Gemini, video)" autocomplete="off">
+      <button class="btn icon close" data-close aria-label="Kapat">✕</button>
+    </div>
+    <div class="tool-index" id="toolIndex"></div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

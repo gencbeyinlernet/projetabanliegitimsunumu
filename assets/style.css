@@ -1,0 +1,139 @@
+:root{
+  --bg:#0d0b1f; --bg2:#16123a; --panel:rgba(255,255,255,.06); --line:rgba(255,255,255,.12);
+  --text:#eeeaff; --muted:#a9a3cc; --violet:#8b5cf6; --pink:#ec4899; --orange:#f97316;
+  --grad:linear-gradient(90deg,#7c3aed,#c026d3 55%,#f97316);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:Poppins,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);
+  background:radial-gradient(1200px 700px at 15% -10%,#3b1d7a55,transparent 60%),
+             radial-gradient(900px 600px at 110% 110%,#c026d333,transparent 60%),var(--bg);
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit}
+svg{width:20px;height:20px;fill:currentColor;flex:none}
+
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+
+/* Üst çubuk */
+.topbar{display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line);
+  background:rgba(13,11,31,.7);backdrop-filter:blur(10px)}
+.brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;white-space:nowrap}
+.brand-dot{width:14px;height:14px;border-radius:50%;background:var(--grad);box-shadow:0 0 14px #c026d3aa}
+.brand-text{font-size:15px;font-weight:500}
+.brand-text b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:700}
+.section-pill{font-size:12px;padding:5px 12px;border:1px solid var(--line);border-radius:99px;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actions{margin-left:auto;display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel);cursor:pointer;font-size:14px;transition:.2s}
+.btn:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25)}
+.btn.accent{background:var(--grad);border-color:transparent;font-weight:600}
+.btn.accent:hover{filter:brightness(1.1)}
+.btn.icon{padding:8px 10px}
+
+/* Sahne */
+.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:14px;padding:14px 18px 8px;position:relative}
+.slide-frame{margin:0;position:relative;height:100%;max-width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.slide-frame img{max-width:100%;max-height:100%;width:auto;height:auto;border-radius:14px;
+  box-shadow:0 20px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08);background:#fff;user-select:none;
+  transition:opacity .25s ease, transform .25s ease}
+.slide-frame img.fade{opacity:0;transform:scale(.985)}
+.loader{position:absolute;width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--pink);
+  animation:spin .8s linear infinite;opacity:0;pointer-events:none;transition:opacity .2s}
+.loader.on{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.nav{flex:none;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel);
+  display:grid;place-items:center;cursor:pointer;transition:.2s}
+.nav:hover{background:var(--grad);border-color:transparent;transform:scale(1.06)}
+.nav svg{width:26px;height:26px}
+.nav:disabled{opacity:.25;pointer-events:none}
+
+/* Araç çubuğu */
+.toolbar{padding:6px 18px 12px;display:flex;align-items:center;gap:14px;min-height:64px}
+.toolbar-head{display:flex;flex-direction:column;gap:2px;flex:none}
+.counter{font-size:13px;color:var(--muted)}
+.counter b{font-size:20px;color:var(--text)}
+.toolbar-title{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.chips{display:flex;flex-wrap:wrap;gap:8px;overflow-y:auto;max-height:92px;padding:4px 2px;scrollbar-width:thin;flex:1}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px 7px 8px;border-radius:99px;white-space:nowrap;
+  background:rgba(255,255,255,.07);border:1px solid var(--line);color:var(--text);text-decoration:none;font-size:13.5px;
+  transition:.18s;flex:none}
+.chip img,.fav{width:20px;height:20px;border-radius:5px;background:#fff;padding:1px;flex:none}
+.fav{display:inline-grid;place-items:center;background:var(--grad);color:#fff;font-size:11px;font-weight:700;padding:0}
+.tool-card .fav{width:28px;height:28px;font-size:14px;border-radius:7px}
+.chip:hover{background:var(--grad);border-color:transparent;transform:translateY(-2px);box-shadow:0 6px 18px #c026d355}
+.chip .ext{opacity:.55;font-size:11px}
+.chips .empty{color:var(--muted);font-size:13px;padding:8px 0}
+.toolbar.has-tools .toolbar-title{color:#f5b4ff}
+
+.progress{height:3px;background:rgba(255,255,255,.06)}
+.progress-bar{height:100%;width:0;background:var(--grad);transition:width .3s}
+
+/* Modallar */
+.modal{position:fixed;inset:0;background:rgba(6,5,16,.72);backdrop-filter:blur(6px);display:flex;align-items:center;
+  justify-content:center;z-index:50;padding:20px;animation:fade .2s}
+.modal[hidden]{display:none}
+@keyframes fade{from{opacity:0}}
+.modal-card{width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;background:linear-gradient(180deg,#1b1645,#120f2e);
+  border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal-card.wide{width:min(1300px,100%)}
+.modal-head{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.modal-head h2{margin:0;font-size:19px;font-weight:600}
+.modal-head h2 small{color:var(--muted);font-weight:400;font-size:13px}
+.modal-head .close{margin-left:auto}
+#toolSearch{flex:1;min-width:200px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:rgba(0,0,0,.25);
+  color:var(--text);font:inherit;font-size:14px;outline:none}
+#toolSearch:focus{border-color:var(--violet)}
+.sec-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.sec-tabs button{padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:12px;color:var(--muted)}
+.sec-tabs button:hover{color:var(--text);border-color:var(--violet)}
+
+.grid{overflow:auto;padding:18px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.grid h3{grid-column:1/-1;margin:10px 0 0;font-size:14px;font-weight:600;color:#f5b4ff}
+.thumb{position:relative;border-radius:10px;overflow:hidden;cursor:pointer;border:2px solid transparent;background:#000;
+  aspect-ratio:16/9;padding:0;transition:.18s}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .no{position:absolute;left:6px;top:6px;font-size:11px;background:rgba(0,0,0,.7);padding:2px 7px;border-radius:6px}
+.thumb .tc{position:absolute;right:6px;bottom:6px;font-size:11px;background:var(--grad);padding:2px 7px;border-radius:6px;font-weight:600}
+.thumb:hover{transform:translateY(-3px);border-color:var(--pink)}
+.thumb.current{border-color:var(--orange);box-shadow:0 0 0 3px #f9731655}
+
+.tool-index{overflow:auto;padding:8px 20px 20px}
+.cat h3{font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:#f5b4ff;margin:18px 0 10px}
+.cat-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.tool-card{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.tool-card img{width:28px;height:28px;border-radius:7px;background:#fff;padding:2px;flex:none}
+.tool-card a.name{color:var(--text);font-weight:600;text-decoration:none;font-size:14px}
+.tool-card a.name:hover{color:#f5b4ff;text-decoration:underline}
+.tool-card .pages{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.tool-card .pages button{font-size:11px;padding:1px 7px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.tool-card .pages button:hover{color:var(--text);border-color:var(--pink)}
+.no-result{color:var(--muted);padding:30px;text-align:center}
+
+/* Tam ekran */
+:fullscreen .topbar{display:none}
+:fullscreen .stage{padding-top:10px}
+:fullscreen .slide-frame img{border-radius:6px}
+
+/* Mobil */
+@media (max-width:760px){
+  .topbar{padding:8px 10px;gap:8px}
+  .brand-text{font-size:13px}
+  .section-pill{display:none}
+  .btn span{display:none}
+  .btn{padding:8px 10px}
+  .stage{flex:none;padding:10px 6px 4px;gap:0}
+  .brand-text b{display:none}
+  #app{overflow-y:auto}
+  .nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:38px;height:38px;background:rgba(13,11,31,.65)}
+  .nav:hover{transform:translateY(-50%)}
+  .nav.prev{left:4px}.nav.next{right:4px}
+  .slide-frame{height:auto;width:100%}
+  .slide-frame img{border-radius:8px;width:100%}
+  .toolbar{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px 10px}
+  .toolbar-head{flex-direction:row;align-items:baseline;gap:12px}
+  .chips{max-height:none;overflow:visible}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));padding:12px}
+}
